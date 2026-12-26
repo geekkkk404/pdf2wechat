@@ -115,8 +115,9 @@ EOT
 # ---------------- 预检 ----------------
 preflight() {
   local os arch mem_mb
-  . /etc/os-release
-  os="$ID $VERSION_ID"
+  # 子 shell 内取发行版信息（os-release 的 NAME 等字段会污染全局——v0.1.0 真源重验实锤：
+  # 全局 $NAME 被覆盖成 "Ubuntu" → Stirling 容器被误命名、部署摘要显示错误）
+  os="$(. /etc/os-release && echo "$ID $VERSION_ID")"
   arch=$(uname -m)
   case "$arch" in x86_64|arm64|aarch64) ;; *) echo "❌ unsupported arch: $arch"; exit 1 ;; esac
   mem_mb=$(awk '/MemTotal/{printf "%d",$2/1024}' /proc/meminfo)
